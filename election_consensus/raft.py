@@ -1,4 +1,4 @@
-from v6.components.network import Network
+from components.network import Network
 from .tcp_connection import TCPConnectionElection
 from components.network import Network
 from components.message import Message

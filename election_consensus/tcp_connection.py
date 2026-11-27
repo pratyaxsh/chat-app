@@ -1,6 +1,6 @@
 from components.message import Message
 from .bully_algorithm import BullyAlgorithm
-from v6.components.network import Network
+from components.network import Network
 
 class TCPConnectionElection(BullyAlgorithm):
     """Since the communication channel is trustworthy we can check which of the nodes are alive. Within all the alive nodes the one with the lowest id is chosen

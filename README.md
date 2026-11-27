@@ -1,37 +1,60 @@
-# Chat-app
-This program allows user to have a peer to peer chat with each other along with option for broadcast. It uses leadership election to choose the leadeer. A new node can be added by pinging the leader.
+# Chat-app: Peer-to-Peer Chat with Leader Election
 
-## About
-This program emulates a peer to peer chat app to simulate a leader election algorithm<br>
-The importance of leader in the app is
-- A new peer should always connect to leader first
-- If the leader is lost then a new one is elected based on the consensus algorithm
-- Currently the following algorithms have been added:
-    - BullyAlgorithm
-    - Paxos
-    - Raft
-    - TCPBasedConnectionElection
-- The 
-- More consensus algorithm can be added in such a way
-    - The algorithm should take the network as parameter
-    - It must implement the following methods
-        - process_election_message(Message) : Gets called when an elction message is recieved
-        - check_win() : Gets called every 1s or whenever there is a state change
-        - start_slection() : Function to run to start election
+A peer-to-peer chat app in Python. Peers can send a message to one peer or broadcast to all.
+The app also simulates distributed leader election: one peer is the leader, and if it dies the others elect a new one.
 
-This program has been tested on PopOS! and will work on any linux distro. Every peer in this network only uses one thread by employing the select method provided in linux. This makes the program highly scalable. The software uses socket so it can be easily extended for internet based communication. <br>
-The chat app is highly reliable as it uses TCP connection to send the messages
+Built as a B.Tech semester 6 Distributed Systems course project (team of 4). The project report is in `DS project - Final.pdf`.
 
-## setup
-First start a genesis node by using
+## How it works
+
+- A new peer always connects to the leader first. The leader tells it about the other peers.
+- If the leader is lost, the remaining peers elect a new leader with an election algorithm.
+- Each peer runs on a single thread. It uses `select` to wait on all its sockets and on stdin at the same time.
+- Messages go over TCP sockets.
+
+Election algorithms in `election_consensus/`:
+
+| Class | File |
+|---|---|
+| `BullyAlgorithm` (default) | `bully_algorithm.py` |
+| `TCPConnectionElection` | `tcp_connection.py` |
+| `Paxos` | `paxos.py` |
+| `Raft` | `raft.py` |
+
+The algorithm is chosen in `components/node.py` (`self.election_manager = BullyAlgorithm(...)`).
+
+### Adding a new election algorithm
+
+The class takes the network as a parameter and implements:
+
+- `process_election_msg(msg)`: called when an election message arrives.
+- `check_win()`: called every second, or whenever the state changes.
+- `start_election()`: called to start an election.
+
+## Setup
+
+Requires Python 3 and `tabulate` (`pip install tabulate`). Tested on Pop!_OS; it should work on any Linux.
+
+Start the first (genesis) node:
+
 ```
 python3 main.py [PORT]
 ```
-Ask for the leader port at this peer using
-```
-leader
-```
-Add multiple peers to this cluster by using
+
+Add more peers by pointing them at the leader's port:
+
 ```
 python3 main.py [LEADER_PORT] [PORT]
 ```
+
+## Commands (type in a running peer)
+
+| Command | What it does |
+|---|---|
+| `list` | List known peers (id, port) |
+| `myport` | Print this peer's port |
+| `leader` | Print the leader's id and port |
+| `send <id> <message>` | Send a message to one peer |
+| `broadcast <message>` | Send a message to all peers |
+| `help` | Show the commands |
+| `terminate` | Close this peer |
